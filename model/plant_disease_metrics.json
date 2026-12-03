@@ -1,0 +1,6 @@
+{
+  "model_name": "ResNet50",
+  "test_accuracy": 0.9971,
+  "test_examples": 3096,
+  "metric_source": "Executed plant_disease_detection_(2).ipynb test-set evaluation; accuracy rounded to four decimal places."
+}

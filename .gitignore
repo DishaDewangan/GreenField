@@ -1,0 +1,25 @@
+# Start of Selection
+__pycache__/
+.env
+.env.*
+!.env.example
+reboot.json
+.venv/
+.pytest_cache/
+*.py[cod]
+*.log
+
+# Local application data and generated files
+instance/
+uploads/
+static/generated/
+static/images/soil_gradcam_*.png
+
+# The included report filename contains a student ID
+reports/
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+# End of Selection
+config.py

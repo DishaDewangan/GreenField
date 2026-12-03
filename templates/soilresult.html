@@ -1,0 +1,65 @@
+{% extends 'layout.html' %}
+{% block body %}
+<div class="page-shell">
+	<div class="form-card result-card" data-reveal>
+		<div class="eyebrow">Image-based soil screening</div>
+		<h1>{{ prediction }} soil</h1>
+		<p class="result-copy">{{ profile.summary }}</p>
+		{% if soil_model_name %}<p class="result-copy">Classifier: <strong>{{ soil_model_name }}</strong>{% if soil_model_test_accuracy is not none %} · Held-out dataset accuracy: <strong>{{ (soil_model_test_accuracy * 100) | round(2) }}%</strong>{% endif %}</p>{% endif %}
+
+		{% if soil_gradcam_url %}
+		<div class="explanation-images">
+			<div>
+				<img src="{{ soil_gradcam_url }}" alt="DenseNet121 Grad-CAM explaining the soil classification" />
+				<small>DenseNet121 Grad-CAM · regions that drove the {{ prediction }} soil prediction</small>
+			</div>
+		</div>
+		<p>
+			The highlighted regions indicate the soil texture and colour areas that contributed most
+			to the model's prediction. Grad-CAM is a model-explanation image, not proof of field soil composition.
+		</p>
+		{% endif %}
+
+		<div class="result-stat">
+			<strong>{{ confidence }}%</strong>
+			<span>model confidence</span>
+		</div>
+
+		<h3>What this means</h3>
+		<p>{{ profile.behavior }}</p>
+
+		{% if soil_explanation %}
+		<h3>Why this result</h3>
+		<p>{{ soil_explanation }}</p>
+		{% endif %}
+
+		<h3>Crops to consider</h3>
+		<div class="tag-list">
+			{% for crop in profile.crops %}<span class="tag">{{ crop }}{% if not loop.last %}, {% endif %}</span>{% endfor %}
+		</div>
+
+		{% if alternatives %}
+		<h3>Soil probability breakdown</h3>
+		<div class="xai-list">
+			{% for item in alternatives %}<div class="xai-row"><strong>{{ item.label }} soil</strong>&nbsp;|&nbsp;<span>{{ item.score }}%</span>&nbsp;|&nbsp;<small>{% if item.label == prediction %}top prediction{% else %}alternative{% endif %}</small></div>{% endfor %}
+		</div>
+		{% if confidence < 65 %}<div class="notice"><strong>Low-confidence result:</strong> take another close, well-lit soil photo and compare it with a basic field or laboratory test.</div>{% endif %}
+		{% endif %}
+
+		<h3>Practical next steps</h3>
+		<ul class="result-list">
+			{% for action in profile.actions %}<li>{{ action }}</li>{% endfor %}
+		</ul>
+
+		<div class="notice">
+			<strong>Important:</strong> An image can suggest soil type and texture, but it cannot measure fertility.
+			Test pH, nitrogen, phosphorus, potassium, moisture, and salinity before making fertilizer decisions.
+		</div>
+
+		<div class="result-actions">
+			<a class="button button-primary" href="{{ url_for('soil_prediction') }}">Analyze another image →</a>
+			<a class="button button-secondary" href="{{ url_for('crop_recommend') }}">Use soil readings for crop advice</a>
+		</div>
+	</div>
+</div>
+{% endblock %}
